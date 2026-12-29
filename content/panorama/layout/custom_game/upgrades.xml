@@ -1,0 +1,22 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/custom_game/upgrades.vcss_c" />
+    </styles>
+    <scripts>
+        <include src="s2r://panorama/scripts/custom_game/upgrades.vjs_c" />
+    </scripts>
+    <Panel class="Upgrades" hittest="false">
+        <Button id="Toggle">
+            <Label text="Upgrades" />
+        </Button>
+        <Panel id="Body">
+            <Panel id="Shop" />
+            <Panel id="Main">
+                <Label id="Currency" text="Team: 0" />
+                <Label id="Charges" text="Upgrades available: 0" />
+                <Panel id="Offer" />
+                <Panel id="Picks" />
+            </Panel>
+        </Panel>
+    </Panel>
+</root>

@@ -1,0 +1,67 @@
+.Upgrades {
+    flow-children: down;
+    horizontal-align: left;
+    vertical-align: top;
+    margin: 110px 0px 0px 12px;
+    padding: 10px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#1d242bf2), to(#0c0f12f2));
+    border: 1px solid #4a545e;
+    box-shadow: #000000aa 0px 2px 12px 0px;
+}
+.Upgrades Label { color: #d7dde3; font-size: 15px; text-shadow: 1px 1px 2px 2.0 #000000; }
+
+#Toggle { horizontal-align: left; padding: 5px 14px; background-color: #2a333c; border: 1px solid #6b5a32; }
+#Toggle:hover { background-color: #3a4652; }
+#Toggle Label { color: #e8c66a; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+
+#Body { flow-children: right; margin-top: 8px; }
+#Body.Hidden { visibility: collapse; }
+#Main { flow-children: down; width: 420px; }
+
+#Shop { flow-children: down; margin-right: 10px; padding-right: 10px; border-right: 1px solid #4a545e; }
+#Shop Button { width: 140px; padding: 6px 8px; margin-bottom: 4px; background-color: #2a333c; border: 1px solid #6b5a32; transition-property: brightness; transition-duration: 0.1s; }
+#Shop Button:hover { brightness: 1.5; }
+#Shop Button:active { brightness: 0.8; }
+#Shop Button Label { horizontal-align: center; color: #e8c66a; font-size: 14px; }
+
+#Currency { color: #e8c66a; font-size: 18px; font-weight: bold; }
+#Charges { margin-top: 2px; }
+
+#Offer, #Picks { flow-children: down; width: 100%; margin-top: 8px; }
+#Offer { overflow: squish scroll; max-height: 600px; padding-right: 6px; }
+#Picks { padding-top: 6px; border-top: 1px solid #4a545e; }
+#Picks Label { color: #9fb4c7; font-size: 14px; }
+
+.Row { flow-children: right; width: 100%; margin-bottom: 3px; padding: 4px 6px; background-color: #ffffff0a; }
+.Row:hover { background-color: #ffffff1a; }
+.Row > Label { width: fill-parent-flow(1.0); vertical-align: center; }
+.Row Button { width: 30px; height: 26px; margin-left: 4px; transition-property: brightness; transition-duration: 0.1s; }
+.Row Button:hover { brightness: 1.5; }
+.Row Button:active { brightness: 0.8; }
+.Row Button.Plus { background-color: #2f6b3a; }
+.Row Button.Minus { background-color: #7a2f2f; }
+.Row Button:disabled { opacity: 0.25; }
+.Row Button Label { horizontal-align: center; vertical-align: center; font-size: 18px; font-weight: bold; }
+.Row.Common { border-left: 3px solid #8a949e; }
+.Row.Rare { border-left: 3px solid #3f8cff; }
+.Row.Epic { border-left: 3px solid #b05cff; background-color: #b05cff22; }
+
+.Icon { width: 32px; height: 32px; margin-right: 6px; vertical-align: center; }
+
+.Box { flow-children: right; width: 92px; margin-right: 10px; vertical-align: center; }
+.Box Label { font-size: 13px; }
+.Box .Current { width: 44px; padding-right: 6px; text-align: right; vertical-align: center; font-weight: bold; }
+
+.Results { flow-children: down; width: 48px; vertical-align: center; border-left: 1px solid #8a949e; }
+.Results Label { width: 100%; padding-left: 6px; text-align: left; }
+.Results .Up { color: #7fd08a; border-bottom: 1px solid #8a949e; }
+.Results .Down { color: #e08080; }
+
+.Row Button { vertical-align: center; height: 30px; }
+
+@keyframes 'pulse' {
+    0% { brightness: 1; }
+    50% { brightness: 2; }
+    100% { brightness: 1; }
+}
+#Toggle.Pending { border: 1px solid #ffd45e; animation-name: pulse; animation-duration: 1.2s; animation-iteration-count: infinite; }

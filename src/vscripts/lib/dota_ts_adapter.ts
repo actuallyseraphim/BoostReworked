@@ -56,18 +56,13 @@ export const registerAbility = (name?: string) => (ability: new () => CDOTA_Abil
     };
 };
 
-export const registerModifier = (name?: string) => (modifier: new () => CDOTA_Modifier_Lua, context: ClassDecoratorContext) => {
-    if (name !== undefined) {
-        // @ts-ignore
-        modifier.name = name;
-    } if (context.name) {
-        name = context.name;   
-    }else {
+export const registerModifier = (env: any, fileName: string) => (modifier: new () => CDOTA_Modifier_Lua, context: ClassDecoratorContext) => {
+    let name: string;
+    if (context.name) {
+        name = context.name;
+    } else {
         throw "Unable to determine name of this modifier class!";
     }
-
-    const [env, source] = getFileScope();
-    const [fileName] = string.gsub(source, ".*scripts[\\/]vscripts[\\/]", "");
 
     env[name] = {};
 

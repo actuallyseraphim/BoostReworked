@@ -1,5 +1,6 @@
+import { UpgradeSystem } from "./upgrades/UpgradeSystem";
 import { reloadable } from "./lib/tstl-utils";
-import { modifier_panic } from "./modifiers/modifier_panic";
+import { CONFIG } from "./config";
 
 const heroSelectionTime = 20;
 
@@ -12,41 +13,36 @@ declare global {
 @reloadable
 export class GameMode {
     public static Precache(this: void, context: CScriptPrecacheContext) {
-        PrecacheResource("particle", "particles/units/heroes/hero_meepo/meepo_earthbind_projectile_fx.vpcf", context);
-        PrecacheResource("soundfile", "soundevents/game_sounds_heroes/game_sounds_meepo.vsndevts", context);
     }
 
     public static Activate(this: void) {
-        // When the addon activates, create a new instance of this GameMode class.
         GameRules.Addon = new GameMode();
     }
 
+    private upgrades!: UpgradeSystem;
+    
     constructor() {
         this.configure();
+        this.upgrades = new UpgradeSystem();
 
-        // Register event listeners for dota engine events
         ListenToGameEvent("game_rules_state_change", () => this.OnStateChange(), undefined);
         ListenToGameEvent("npc_spawned", event => this.OnNpcSpawned(event), undefined);
 
-        // Register event listeners for events from the UI
-        CustomGameEventManager.RegisterListener("ui_panel_closed", (_, data) => {
-            print(`Player ${data.PlayerID} has closed their UI panel.`);
+        const mode = GameRules.GetGameModeEntity();
+        mode.SetFreeCourierModeEnabled(true);
+        mode.SetUseTurboCouriers(true);
 
-            // Respond by sending back an example event
-            const player = PlayerResource.GetPlayer(data.PlayerID)!;
-            CustomGameEventManager.Send_ServerToPlayer(player, "example_event", {
-                myNumber: 42,
-                myBoolean: true,
-                myString: "Hello!",
-                myArrayOfNumbers: [1.414, 2.718, 3.142]
-            });
+        mode.SetModifyExperienceFilter(event => {
+            event.experience = Math.floor(event.experience * CONFIG.xpMultiplier);
+            return true;
+        }, this);
 
-            // Also apply the panic modifier to the sending player's hero
-            const hero = player.GetAssignedHero();
-            if (hero != undefined) { // Hero didn't spawn yet or dead
-                hero.AddNewModifier(hero, undefined, modifier_panic.name, { duration: 5 });
-            }
-        });
+        mode.SetModifyGoldFilter(event => {
+            event.gold = Math.floor(event.gold * CONFIG.goldMultiplier);
+            return true;
+        }, this);
+
+        mode.SetFixedRespawnTime(CONFIG.respawnTime);
     }
 
     private configure(): void {
@@ -55,28 +51,19 @@ export class GameMode {
 
         GameRules.SetShowcaseTime(0);
         GameRules.SetHeroSelectionTime(heroSelectionTime);
+        GameRules.SetUseUniversalShopMode(true);
+
+        GameRules.SetCustomGameSetupAutoLaunchDelay(300);
+    }
+
+    private applyStartSettings(): void {
+        GameRules.GetGameModeEntity().SetFixedRespawnTime(CONFIG.respawnTime);
+        this.upgrades.giveStartCurrency();
     }
 
     public OnStateChange(): void {
         const state = GameRules.State_Get();
 
-        // Add 4 bots to lobby in tools
-        if (IsInToolsMode() && state == GameState.CUSTOM_GAME_SETUP) {
-            for (let i = 0; i < 4; i++) {
-                Tutorial.AddBot("npc_dota_hero_lina", "", "", false);
-            }
-        }
-
-        if (state === GameState.CUSTOM_GAME_SETUP) {
-            // Automatically skip setup in tools
-            if (IsInToolsMode()) {
-                Timers.CreateTimer(3, () => {
-                    GameRules.FinishCustomGameSetup();
-                });
-            }
-        }
-
-        // Start game once pregame hits
         if (state === GameState.PRE_GAME) {
             Timers.CreateTimer(0.2, () => this.StartGame());
         }
@@ -84,26 +71,30 @@ export class GameMode {
 
     private StartGame(): void {
         print("Game starting!");
+        this.applyStartSettings()
 
-        // Do some stuff here
+        const buff = CONFIG.towers;
+        for (const tower of Entities.FindAllByClassname("npc_dota_tower") as CDOTA_BaseNPC[]) {
+            const health = Math.floor(tower.GetMaxHealth() * buff.healthMultiplier);
+            tower.SetBaseMaxHealth(health);
+            tower.SetMaxHealth(health);
+            tower.SetHealth(health);
+
+            tower.SetBaseHealthRegen(buff.healthRegen);
+
+            tower.SetBaseMagicalResistanceValue(buff.magicalResistance)
+
+            tower.SetBaseDamageMin(Math.floor(tower.GetBaseDamageMin() * buff.damageMultiplier));
+            tower.SetBaseDamageMax(Math.floor(tower.GetBaseDamageMax() * buff.damageMultiplier));
+            tower.SetPhysicalArmorBaseValue(tower.GetPhysicalArmorBaseValue() + buff.bonusArmor);
+        }
     }
 
-    // Called on script_reload
     public Reload() {
         print("Script reloaded!");
-
-        // Do some stuff here
     }
 
     private OnNpcSpawned(event: NpcSpawnedEvent) {
-        // After a hero unit spawns, apply modifier_panic for 8 seconds
-        const unit = EntIndexToHScript(event.entindex) as CDOTA_BaseNPC; // Cast to npc since this is the 'npc_spawned' event
-        // Give all real heroes (not illusions) the meepo_earthbind_ts_example spell
-        if (unit.IsRealHero()) {
-            if (!unit.HasAbility("meepo_earthbind_ts_example")) {
-                // Add lua ability to the unit
-                unit.AddAbility("meepo_earthbind_ts_example");
-            }
-        }
+
     }
 }

@@ -1,0 +1,9 @@
+"lang"
+{
+    "Language" "English"
+    "Tokens"
+    {
+        "DOTA_Tooltip_modifier_upgrades"              "Upgrades"
+        "DOTA_Tooltip_modifier_upgrades_Description"  "See the upgrade panel for totals."
+    }
+}

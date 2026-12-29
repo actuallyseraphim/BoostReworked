@@ -1,0 +1,30 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/custom_game/configmenu.vcss_c" />
+    </styles>
+    <scripts>
+        <include src="s2r://panorama/scripts/custom_game/configmenu.vjs_c" />
+    </scripts>
+    <Panel class="Config" hittest="false">
+        <Button id="ConfigToggle"><Label text="Config" /></Button>
+        <Panel id="ConfigBox" class="Hidden">
+        <Panel id="Picker" class="Hidden">
+            <Panel id="HeroList" />
+            <Panel id="AbilityList" />
+            <Panel id="ValueList" />
+        </Panel>
+        <Panel id="Editor">
+            <Panel id="ConfigScroll">
+                <TextEntry id="ConfigText" multiline="true" maxchars="20000" />
+            </Panel>
+            <Panel class="Buttons">
+                <Button id="ConfigBase"><Label text="Copy base" /></Button>
+                <Button id="ConfigCurrent"><Label text="Copy current" /></Button>
+                <Button id="ConfigApply"><Label text="Apply" /></Button>
+                <Button id="ConfigAbilities"><Label text="Abilities" /></Button>
+            </Panel>
+            <Label id="ConfigStatus" text="" />
+        </Panel>
+    </Panel>
+    </Panel>
+</root>

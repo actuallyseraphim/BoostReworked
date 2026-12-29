@@ -17,3 +17,9 @@ node_modules
 *.vsndevts_c
 *.vsnd_c
 panorama_debugger.cfg
+
+game/scripts/vscripts/
+game/panorama/
+game/tools_thumbnail_cache.sqlite3*
+game/tools_thumbnail_cache.sqlite3
+game/tools_thumbnail_cache.sqlite3
